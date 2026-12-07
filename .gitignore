@@ -4,8 +4,16 @@ __pycache__/
 *.py[cod]
 .DS_Store
 .streamlit/secrets.toml
+
+# Keep bulky manually downloaded source files out of git by default.
 data/raw/*
 !data/raw/.gitkeep
+!data/raw/*_template.csv
+!data/raw/hira_hospitals.csv
+!data/raw/hira_hospitals.json
+
+# Processed outputs are committed so the dashboard can read them.
 data/processed/*
-!data/processed/.gitkeep
 !data/processed/README.md
+!data/processed/*.csv
+!data/processed/*.json
