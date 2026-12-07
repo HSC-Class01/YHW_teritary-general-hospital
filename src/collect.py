@@ -16,7 +16,7 @@ RAW = ROOT / "data" / "raw"
 RAW.mkdir(parents=True, exist_ok=True)
 load_dotenv(ROOT / ".env")
 
-BASE_URL = "https://apis.data.go.kr/B551182/hospInfoServicev2/getHospBasisList1"
+BASE_URL = "https://apis.data.go.kr/B551182/hospInfoServicev2/getHospBasisList"
 SERVICE_KEY = os.getenv("DATA_GO_KR_SERVICE_KEY", "").strip()
 PAGE_SIZE = int(os.getenv("HIRA_PAGE_SIZE", "500"))
 # HIRA 종별 코드: 01 상급종합병원, 11 종합병원
@@ -50,8 +50,8 @@ def fetch_type(code: str, label: str) -> list[dict]:
             },
             timeout=45,
         )
-        response.raise_for_status()
-        items, total = parse_items(response.content)
+        if response.status_code >= 400:
+            # 공공데이터포털은 인증/요청 오류도 XML 또는 HTML 본문으로 반환할 수 있어\n            # 상태 코드만 출력하지 않고 응답 내용을 함께 남긴다.\n            detail = response.text[:1200].replace("\\n", " ")\n            raise RuntimeError(f"HIRA HTTP {response.status_code}: {detail}")\n        items, total = parse_items(response.content)
         for row in items:
             row["collected_class_code"] = code
             row["collected_class_name"] = label
