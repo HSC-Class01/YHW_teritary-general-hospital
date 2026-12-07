@@ -64,3 +64,26 @@ GitHub Actions는 매월 1일(UTC 00:30)에 HIRA 병원 기본목록을 갱신�
 ## 프로젝트 상태
 
 초기 스캐폴드입니다. API 키와 추가 원자료가 연결되기 전까지 실제 데이터 행은 생성되지 않으며 대시보드는 데이터 미수집 상태를 안내합니다.
+
+
+## 대시보드 실행 및 배포
+
+### 로컬 실행
+```bash
+pip install -r requirements.txt
+streamlit run app.py
+```
+
+### 웹 대시보드 배포
+현재 대시보드는 Streamlit 앱으로 구성되어 있습니다. 공개 URL로 운영하려면 Streamlit Community Cloud에서 이 GitHub 저장소를 연결하고 Main file path를 `app.py`로 지정합니다. 배포 환경의 Secrets에 필요한 API 키를 등록합니다. GitHub Actions는 원자료 수집·가공을 담당하고, Streamlit은 저장소의 처리 결과를 시각화합니다.
+
+## 최초 수집을 위해 필요한 사용자 설정
+
+GitHub 저장소에서 **Settings → Secrets and variables → Actions → New repository secret**을 선택하고 다음 항목을 등록합니다.
+
+- Name: `DATA_GO_KR_SERVICE_KEY`
+- Secret: 공공데이터포털에서 발급받은 HIRA 병원정보서비스 인증키
+
+그 다음 **Actions → Monthly medical resource data update → Run workflow**를 실행합니다. 인증키를 채팅이나 코드에 붙여 넣지 말고 GitHub Secret에만 저장하세요.
+
+HIRA 의료기관별 상세정보 API는 기관별 암호화 요양기호(ykiho)를 사용하며, 병상·시설·장비·전문의·간호등급 등 상세 항목은 별도 상세 API 호출 및 데이터 스키마 검증이 필요합니다. 현재 자동 수집기는 병원 기본목록까지 구현되어 있으며, 상세 자원 데이터는 추가 연결 단계입니다.
