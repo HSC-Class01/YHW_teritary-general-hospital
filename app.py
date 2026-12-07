@@ -26,6 +26,8 @@ if hira.empty:
     hira = load(RAW / "hira_hospitals.csv")
 staff = load(PROC / "medical_staff_clean.csv")
 population = load(PROC / "population_clean.csv")
+resource_detail = load(RAW / "hospital_resource_detail.csv")
+hospital_master = load(RAW / "hospital_master.csv")
 
 if hira.empty and staff.empty and population.empty:
     st.info("아직 원자료가 수집되지 않았습니다. GitHub Actions secret에 HIRA API 키를 등록한 뒤 수집 워크플로를 실행하고, 보건복지부·헬스맵·KOSIS 원자료를 data/raw 폴더에 추가하세요.")
@@ -73,7 +75,27 @@ if not population.empty:
 else:
     st.info("KOSIS 인구 CSV를 data/raw/kosis_population.csv로 추가하면 표시됩니다.")
 
-st.subheader("4. 원자료 및 해석 유의사항")
+st.subheader("4. 병원별 의료자원 상세 비교")
+if not resource_detail.empty:
+    numeric_candidates = ["licensed_beds", "icu_beds", "doctors", "specialists", "nurses", "ct_units", "mri_units", "pet_units", "operating_rooms"]
+    available_metrics = [c for c in numeric_candidates if c in resource_detail.columns]
+    if available_metrics:
+        metric = st.selectbox("비교 지표", available_metrics)
+        chart_data = resource_detail.copy()
+        chart_data[metric] = pd.to_numeric(chart_data[metric], errors="coerce")
+        chart_data = chart_data.dropna(subset=[metric]).sort_values(metric, ascending=False)
+        st.plotly_chart(px.bar(chart_data, x="hospital_name", y=metric, color="region" if "region" in chart_data.columns else None, title=f"병원별 {metric}"), use_container_width=True)
+    st.dataframe(resource_detail, use_container_width=True, hide_index=True)
+else:
+    st.info("병원별 병상·인력·장비 데이터가 아직 없습니다. hospital_resource_detail_template.csv의 열 구조에 맞춰 원자료를 hospital_resource_detail.csv로 추가하세요.")
+
+if not hospital_master.empty:
+    st.subheader("5. 분석 대상 병원 마스터")
+    st.dataframe(hospital_master, use_container_width=True, hide_index=True)
+else:
+    st.caption("대학병원 여부는 병원명만으로 자동 추정하지 않습니다. 공식 근거를 확인한 hospital_master.csv를 추가해 분석 모집단을 확정하세요.")
+
+st.subheader("6. 원자료 및 해석 유의사항")
 st.markdown("""
 - **대학병원과 상급종합병원은 동일한 모집단이 아닙니다.** 분석 대상 병원 목록을 명시적으로 확정해야 합니다.
 - 시도 전체 의료인력 수와 특정 대학병원 인력 수는 모집단이 다르므로 구분해 제시합니다.
