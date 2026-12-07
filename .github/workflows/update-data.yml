@@ -1,6 +1,8 @@
 name: Monthly medical resource data update
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
   schedule:
     - cron: "30 0 1 * *"
